@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawvermore | แพลตฟอร์มรับเลี้ยงสัตว์เลี้ยง</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- JSZip for in-browser full project ZIP packaging -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Google Fonts: Prompt (Thai) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pm-primary: #ff6b4a;
+      --pm-primary-dark: #e85535;
+      --pm-secondary: #20b2aa;
+      --pm-accent: #ffbe0b;
+      --pm-bg: #fffbf7;
+      --pm-card: #ffffff;
+      --pm-text: #1f2438;
+      --pm-muted: #64748b;
+    }
+
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: var(--pm-bg);
+      color: var(--pm-text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 24px rgba(31, 36, 56, 0.06);
+      border-bottom: 1px solid rgba(31, 36, 56, 0.04);
+    }
+
+    .btn-pm-primary {
+      background: linear-gradient(135deg, var(--pm-primary) 0%, #ff8566 100%);
+      border: none;
+      color: #fff;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 0.55rem 1.35rem;
+      box-shadow: 0 4px 14px rgba(255, 107, 74, 0.28);
+      transition: all 0.22s ease;
+    }
+    .btn-pm-primary:hover {
+      background: linear-gradient(135deg, var(--pm-primary-dark) 0%, var(--pm-primary) 100%);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 107, 74, 0.35);
+    }
+
+    .btn-pm-secondary {
+      background: linear-gradient(135deg, var(--pm-secondary) 0%, #2ec4b6 100%);
+      border: none;
+      color: #fff;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 0.55rem 1.35rem;
+      box-shadow: 0 4px 14px rgba(32, 178, 170, 0.25);
+      transition: all 0.22s ease;
+    }
+    .btn-pm-secondary:hover {
+      background: linear-gradient(135deg, #1b9992 0%, var(--pm-secondary) 100%);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, #fff0e5 0%, #e4fbf9 100%);
+      border-radius: 2rem;
+      padding: 3.5rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(31, 36, 56, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .pet-card {
+      border: 1px solid rgba(31, 36, 56, 0.04);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: var(--pm-card);
+      box-shadow: 0 8px 24px rgba(31, 36, 56, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      height: 100%;
+    }
+    .pet-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 36px rgba(31, 36, 56, 0.11);
+    }
+
+    .pet-img-wrap {
+      height: 220px;
+      overflow: hidden;
+      position: relative;
+      background-color: #f8edeb;
+    }
+    .pet-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .pet-card:hover .pet-img-wrap img {
+      transform: scale(1.06);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      letter-spacing: 0.2px;
+    }
+
+    .stat-card {
+      border: 1px solid rgba(31, 36, 56, 0.04);
+      border-radius: 1.35rem;
+      padding: 1.35rem;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(31, 36, 56, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(31, 36, 56, 0.08);
+    }
+
+    .nav-pills .nav-link.active {
+      background: linear-gradient(135deg, var(--pm-primary) 0%, #ff8566 100%);
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(255, 107, 74, 0.25);
+    }
+
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+      background-color: var(--pm-bg);
+      color: var(--pm-text);
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 16px rgba(43, 45, 66, 0.06);
+    }
+
+    .btn-pm-primary {
+      background-color: var(--pm-primary);
+      border-color: var(--pm-primary);
+      color: #fff;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 0.5rem 1.25rem;
+      transition: all 0.2s ease;
+    }
+    .btn-pm-primary:hover {
+      background-color: var(--pm-primary-dark);
+      border-color: var(--pm-primary-dark);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-pm-secondary {
+      background-color: var(--pm-secondary);
+      border-color: var(--pm-secondary);
+      color: #fff;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 0.5rem 1.25rem;
+    }
+    .btn-pm-secondary:hover {
+      background-color: #23a89c;
+      border-color: #23a89c;
+      color: #fff;
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, #fff1e6 0%, #e0fbfc 100%);
+      border-radius: 1.75rem;
+      padding: 3rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pet-card {
+      border: none;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: var(--pm-card);
+      box-shadow: 0 6px 20px rgba(43, 45, 66, 0.06);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      height: 100%;
+    }
+    .pet-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(43, 45, 66, 0.12);
+    }
+
+    .pet-img-wrap {
+      height: 210px;
+      overflow: hidden;
+      position: relative;
+      background-color: #f8edeb;
+    }
+    .pet-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .pet-card:hover .pet-img-wrap img {
+      transform: scale(1.05);
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    .stat-card {
+      border: none;
+      border-radius: 1.25rem;
+      padding: 1.25rem;
+      background: #fff;
+      box-shadow: 0 4px 14px rgba(43, 45, 66, 0.05);
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: var(--pm-primary);
+      border-radius: 999px;
+    }
+    .nav-pills .nav-link {
+      color: var(--pm-text);
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-container {
+      z-index: 2000;
+    }
+
+    .table-responsive {
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .code-box {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg sticky-top py-2">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#" onclick="switchView('home')">
+        <!-- Original Pawvermore SVG Logo -->
+        <svg width="38" height="38" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Pawvermore Logo">
+          <rect width="64" height="64" rx="18" fill="#FF7A59"/>
+          <path d="M32 48C39.5 48 44 43 44 37.5C44 33 40.5 30 37.5 30C35.2 30 33.8 31.3 32 32.8C30.2 31.3 28.8 30 26.5 30C23.5 30 20 33 20 37.5C20 43 24.5 48 32 48Z" fill="#FFF"/>
+          <ellipse cx="20" cy="24" rx="4.5" ry="6" transform="rotate(-20 20 24)" fill="#FFF"/>
+          <ellipse cx="28" cy="18" rx="4.5" ry="6" transform="rotate(-5 28 18)" fill="#FFF"/>
+          <ellipse cx="36" cy="18" rx="4.5" ry="6" transform="rotate(5 36 18)" fill="#FFF"/>
+          <ellipse cx="44" cy="24" rx="4.5" ry="6" transform="rotate(20 44 24)" fill="#FFF"/>
+          <path d="M32 42.5C32 42.5 27.5 39.6 27.5 36.8C27.5 35.4 28.6 34.4 29.9 34.4C30.8 34.4 31.5 34.9 32 35.6C32.5 34.9 33.2 34.4 34.1 34.4C35.4 34.4 36.5 35.4 36.5 36.8C36.5 39.6 32 42.5 32 42.5Z" fill="#FFBE0B"/>
+        </svg>
+        <span style="color: var(--pm-text); letter-spacing: -0.5px;">Paw<span style="color: var(--pm-primary);">vermore</span></span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="#" onclick="switchView('home')" data-i18n="nav_home">หน้าแรก</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="#" onclick="switchView('pets')" data-i18n="nav_pets">ค้นหาสัตว์เลี้ยง</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="#" onclick="switchView('tracking')" data-i18n="nav_tracking">ติดตามคำขอ</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link fw-medium" href="#" onclick="switchView('contact')" data-i18n="nav_contact">ติดต่อเจ้าหน้าที่</a>
+          </li>
+          <li class="nav-item" id="navAdminItem" style="display:none;">
+            <a class="nav-link fw-semibold text-primary" href="#" onclick="switchView('admin')">
+              <i class="bi bi-speedometer2 me-1"></i><span data-i18n="nav_admin">ระบบผู้ดูแล</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <!-- Language Switcher -->
+          <div class="btn-group btn-group-sm" role="group" aria-label="Language Switch">
+            <button type="button" class="btn btn-outline-dark active" id="langThBtn" onclick="setLanguage('th')">TH</button>
+            <button type="button" class="btn btn-outline-dark" id="langEnBtn" onclick="setLanguage('en')">EN</button>
+          </div>
+
+          <!-- Auth Buttons -->
+          <div id="authGuestArea" class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthTab('login')" data-i18n="btn_login">เข้าสู่ระบบ</button>
+            <button class="btn btn-sm btn-pm-primary" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthTab('register')" data-i18n="btn_register">สมัครสมาชิก</button>
+          </div>
+
+          <div id="authUserArea" class="dropdown" style="display:none;">
+            <button class="btn btn-sm btn-light border rounded-pill dropdown-toggle d-flex align-items-center gap-2 px-3" data-bs-toggle="dropdown">
+              <i class="bi bi-person-circle text-primary fs-6"></i>
+              <span id="navUserName" class="fw-medium"></span>
+              <span id="navUserRoleBadge" class="badge bg-secondary-subtle text-dark rounded-pill"></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4">
+              <li><a class="dropdown-item" href="#" onclick="switchView('profile')"><i class="bi bi-person me-2"></i><span data-i18n="menu_profile">โปรไฟล์ของฉัน</span></a></li>
+              <li><a class="dropdown-item" href="#" onclick="switchView('tracking')"><i class="bi bi-clipboard-check me-2"></i><span data-i18n="nav_tracking">ติดตามคำขอ</span></a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right me-2"></i><span data-i18n="btn_logout">ออกจากระบบ</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container my-4 pb-5">
+
+    <!-- ================= HOME VIEW ================= -->
+    <section id="view-home" class="view-section active">
+      <div class="hero-section mb-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-3 fw-semibold">
+              <i class="bi bi-heart-fill text-danger me-1"></i> <span data-i18n="hero_badge">บ้านที่อบอุ่นรอพวกเขาอยู่</span>
+            </span>
+            <h1 class="display-5 fw-bold mb-3" data-i18n="hero_title">มอบบ้านใหม่และรักแท้ให้เพื่อนสี่ขาที่ Pawvermore</h1>
+            <p class="lead text-muted mb-4" data-i18n="hero_subtitle">
+              ค้นหาและรับเลี้ยงสุนัขและแมวที่น่ารัก พร้อมข้อมูลสุขภาพและประวัติวัคซีนครบถ้วน ดูแลโดยทีมอาสาสมัครมืออาชีพ
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <button class="btn btn-pm-primary btn-lg px-4" onclick="switchView('pets')">
+                <i class="bi bi-search-heart me-2"></i><span data-i18n="hero_cta_browse">ค้นหาสัตว์เลี้ยงเลย</span>
+              </button>
+              <button class="btn btn-outline-dark btn-lg rounded-pill px-4" onclick="switchView('contact')">
+                <i class="bi bi-chat-dots me-2"></i><span data-i18n="hero_cta_contact">สอบถามเจ้าหน้าที่</span>
+              </button>
+            </div>
+          </div>
+          <div class="col-lg-5 text-center">
+            <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.src='https://placehold.co/600x400/ff7a59/ffffff?text=Pawvermore'"
+                 alt="Happy Dogs" class="img-fluid rounded-4 shadow-lg" style="max-height: 320px; width: 100%; object-fit: cover;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="row g-3 mb-5" id="homeStatsRow"></div>
+
+      <!-- Featured Pets -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0"><i class="bi bi-stars text-warning me-2"></i><span data-i18n="featured_title">น้องๆ แนะนำที่พร้อมรับเลี้ยง</span></h2>
+        <button class="btn btn-link text-decoration-none fw-semibold" style="color: var(--pm-primary);" onclick="switchView('pets')">
+          <span data-i18n="view_all">ดูทั้งหมด</span> <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+      <div class="row g-4" id="featuredPetsGrid"></div>
+    </section>
+
+    <!-- ================= PETS DISCOVERY VIEW ================= -->
+    <section id="view-pets" class="view-section">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1" data-i18n="pets_page_title">ค้นหาสัตว์เลี้ยง</h2>
+          <p class="text-muted mb-0" data-i18n="pets_page_subtitle">กรองตามประเภท สายพันธุ์ เพศ อายุ และสถานะการรับเลี้ยง</p>
+        </div>
+        <span class="badge bg-light text-dark border rounded-pill px-3 py-2" id="petsCountBadge">0 รายการ</span>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <div class="row g-2">
+          <div class="col-md-4">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 rounded-start-pill"><i class="bi bi-search"></i></span>
+              <input type="text" id="filterSearch" class="form-control border-start-0 rounded-end-pill" placeholder="ค้นหาชื่อ หรือ สายพันธุ์..." oninput="renderPetsGrid()" />
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="filterType" class="form-select rounded-pill" onchange="renderPetsGrid()">
+              <option value="all" data-i18n="opt_all_types">ทุกประเภท</option>
+              <option value="Dog" data-i18n="type_dog">สุนัข</option>
+              <option value="Cat" data-i18n="type_cat">แมว</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="filterGender" class="form-select rounded-pill" onchange="renderPetsGrid()">
+              <option value="all" data-i18n="opt_all_genders">ทุกเพศ</option>
+              <option value="Male" data-i18n="gender_male">ผู้</option>
+              <option value="Female" data-i18n="gender_female">เมีย</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="filterAge" class="form-select rounded-pill" onchange="renderPetsGrid()">
+              <option value="all" data-i18n="opt_all_ages">ทุกช่วงอายุ</option>
+              <option value="young" data-i18n="age_young">น้อยกว่า 1 ปี</option>
+              <option value="adult" data-i18n="age_adult">1 - 3 ปี</option>
+              <option value="senior" data-i18n="age_senior">มากกว่า 3 ปี</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <select id="filterStatus" class="form-select rounded-pill" onchange="renderPetsGrid()">
+              <option value="all" data-i18n="opt_all_status">ทุกสถานะ</option>
+              <option value="Available" data-i18n="status_available">พร้อมรับเลี้ยง</option>
+              <option value="Pending" data-i18n="status_pending">รอตรวจสอบ</option>
+              <option value="Adopted" data-i18n="status_adopted">รับเลี้ยงแล้ว</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4" id="petsGrid"></div>
+    </section>
+
+    <!-- ================= TRACKING & HISTORY VIEW ================= -->
+    <section id="view-tracking" class="view-section">
+      <h2 class="fw-bold mb-1" data-i18n="tracking_title">ติดตามคำขอและประวัติการรับเลี้ยง</h2>
+      <p class="text-muted mb-4" data-i18n="tracking_subtitle">ตรวจสอบสถานะคำขอรับเลี้ยงและประวัติสัตว์เลี้ยงที่คุณรับไปดูแล</p>
+
+      <div id="trackingGuestAlert" class="alert alert-warning rounded-4 d-flex align-items-center justify-content-between" style="display:none;">
+        <div><i class="bi bi-info-circle me-2"></i><span data-i18n="login_required_msg">กรุณาเข้าสู่ระบบเพื่อดูคำขอรับเลี้ยงของคุณ</span></div>
+        <button class="btn btn-sm btn-warning rounded-pill fw-semibold" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthTab('login')" data-i18n="btn_login">เข้าสู่ระบบ</button>
+      </div>
+
+      <div id="trackingContent">
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-hourglass-split text-primary me-2"></i><span data-i18n="my_applications">คำขอรับเลี้ยงของฉัน</span></h5>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th data-i18n="th_pet">สัตว์เลี้ยง</th>
+                  <th data-i18n="th_date">วันที่ยื่นคำขอ</th>
+                  <th data-i18n="th_reason">เหตุผล</th>
+                  <th data-i18n="th_status">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="myApplicationsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <h5 class="fw-bold mb-3"><i class="bi bi-house-heart text-success me-2"></i><span data-i18n="my_history">ประวัติการรับเลี้ยงที่สำเร็จ</span></h5>
+          <div class="row g-3" id="myHistoryRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE VIEW ================= -->
+    <section id="view-profile" class="view-section">
+      <div class="row justify-content-center">
+        <div class="col-md-7">
+          <div class="card border-0 shadow-sm rounded-4 p-4">
+            <h3 class="fw-bold mb-3"><i class="bi bi-person-badge text-primary me-2"></i><span data-i18n="menu_profile">โปรไฟล์ของฉัน</span></h3>
+            <form id="profileForm" onsubmit="handleUpdateProfile(event)">
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_fullname">ชื่อ-นามสกุล</label>
+                <input type="text" id="profName" class="form-control rounded-3" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_email">อีเมล</label>
+                <input type="email" id="profEmail" class="form-control rounded-3" readonly />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_phone">เบอร์โทรศัพท์</label>
+                <input type="text" id="profPhone" class="form-control rounded-3" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_address">ที่อยู่</label>
+                <textarea id="profAddress" class="form-control rounded-3" rows="2"></textarea>
+              </div>
+              <button type="submit" class="btn btn-pm-primary" data-i18n="btn_save">บันทึกข้อมูล</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT VIEW ================= -->
+    <section id="view-contact" class="view-section">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+            <h3 class="fw-bold mb-2" data-i18n="contact_title">ติดต่อเจ้าหน้าที่ Pawvermore</h3>
+            <p class="text-muted mb-4" data-i18n="contact_subtitle">มีคำถามเกี่ยวกับการรับเลี้ยง การบริจาค หรือการเยี่ยมชมศูนย์? ส่งข้อความหาเราได้เลย</p>
+            <form id="contactForm" onsubmit="handleContactSubmit(event)">
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_fullname">ชื่อ-นามสกุล</label>
+                <input type="text" id="contactName" class="form-control rounded-3" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_email">อีเมล</label>
+                <input type="email" id="contactEmail" class="form-control rounded-3" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_subject">หัวข้อ</label>
+                <input type="text" id="contactSubject" class="form-control rounded-3" required />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium" data-i18n="label_message">ข้อความ</label>
+                <textarea id="contactMessage" class="form-control rounded-3" rows="4" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-pm-secondary w-100 py-2">
+                <i class="bi bi-send me-2"></i><span data-i18n="btn_send_message">ส่งข้อความ</span>
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+            <h5 class="fw-bold mb-3" data-i18n="contact_info_title">ข้อมูลศูนย์พักพิง</h5>
+            <p class="mb-2"><i class="bi bi-geo-alt-fill text-danger me-2"></i>99/1 ถนนสุขุมวิท กรุงเทพมหานคร 10110</p>
+            <p class="mb-2"><i class="bi bi-telephone-fill text-success me-2"></i>02-123-4567</p>
+            <p class="mb-2"><i class="bi bi-envelope-fill text-primary me-2"></i>hello@pawvermore.org</p>
+            <p class="mb-4"><i class="bi bi-clock-fill text-warning me-2"></i>09:00 - 18:00 (เปิดทุกวัน)</p>
+            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=700&q=80"
+                 onerror="this.src='https://placehold.co/600x300/2ec4b6/ffffff?text=Pawvermore+Center'"
+                 class="img-fluid rounded-4" style="max-height: 260px; width: 100%; object-fit: cover;" alt="Shelter Cat" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ADMIN VIEW ================= -->
+    <section id="view-admin" class="view-section">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1"><i class="bi bi-shield-check text-primary me-2"></i><span data-i18n="admin_title">ระบบบริหารจัดการ Pawvermore</span></h2>
+          <p class="text-muted mb-0" data-i18n="admin_subtitle">จัดการสัตว์เลี้ยง คำขอรับเลี้ยง สมาชิก ข้อความ และบันทึกกิจกรรม</p>
+        </div>
+        <button class="btn btn-pm-primary" onclick="openPetFormModal()">
+          <i class="bi bi-plus-circle me-1"></i><span data-i18n="btn_add_pet">เพิ่มสัตว์เลี้ยงใหม่</span>
+        </button>
+      </div>
+
+      <!-- Admin KPIs -->
+      <div class="row g-3 mb-4" id="adminStatsRow"></div>
+
+      <!-- Admin Tabs -->
+      <ul class="nav nav-pills mb-3 gap-2 flex-nowrap overflow-auto pb-1" id="adminTabs">
+        <li class="nav-item"><button class="nav-link active" onclick="switchAdminTab('pets', this)" data-i18n="tab_pets">จัดการสัตว์เลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" onclick="switchAdminTab('apps', this)" data-i18n="tab_apps">คำขอรับเลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" onclick="switchAdminTab('users', this)" data-i18n="tab_users">สมาชิก/เจ้าหน้าที่</button></li>
+        <li class="nav-item"><button class="nav-link" onclick="switchAdminTab('followups', this)" data-i18n="tab_followups">ติดตามหลังรับเลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" onclick="switchAdminTab('messages', this)" data-i18n="tab_messages">ข้อความติดต่อ</button></li>
+        <li class="nav-item"><button class="nav-link" onclick="switchAdminTab('logs', this)" data-i18n="tab_logs">Activity Logs</button></li>
+      </ul>
+
+      <div class="card border-0 shadow-sm rounded-4 p-3">
+        <!-- Admin Pets Table -->
+        <div id="admin-tab-pets" class="admin-tab-pane">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>รูป</th>
+                  <th>ชื่อ</th>
+                  <th>ประเภท / สายพันธุ์</th>
+                  <th>อายุ / เพศ</th>
+                  <th>สุขภาพ / วัคซีน</th>
+                  <th>สถานะ</th>
+                  <th class="text-end">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminPetsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Applications Table -->
+        <div id="admin-tab-apps" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ผู้ขอรับเลี้ยง</th>
+                  <th>สัตว์เลี้ยง</th>
+                  <th>เหตุผล / ที่อยู่อาศัย</th>
+                  <th>วันที่</th>
+                  <th>สถานะ</th>
+                  <th class="text-end">อนุมัติ / ปฏิเสธ</th>
+                </tr>
+              </thead>
+              <tbody id="adminAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Users Table -->
+        <div id="admin-tab-users" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ชื่อ</th>
+                  <th>อีเมล</th>
+                  <th>โทรศัพท์</th>
+                  <th>บทบาท (Role)</th>
+                  <th>เปลี่ยนสิทธิ์</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Followups -->
+        <div id="admin-tab-followups" class="admin-tab-pane" style="display:none;">
+          <form class="row g-2 mb-3" onsubmit="handleAddFollowup(event)">
+            <div class="col-md-3">
+              <select id="followupPet" class="form-select rounded-pill" required></select>
+            </div>
+            <div class="col-md-6">
+              <input type="text" id="followupNote" class="form-control rounded-pill" placeholder="บันทึกการติดตามอาการ / ความเป็นอยู่..." required />
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-pm-secondary w-100"><i class="bi bi-plus-lg me-1"></i>บันทึกติดตามผล</button>
+            </div>
+          </form>
+          <ul class="list-group list-group-flush" id="adminFollowupsList"></ul>
+        </div>
+
+        <!-- Admin Messages -->
+        <div id="admin-tab-messages" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>ผู้ส่ง</th>
+                  <th>หัวข้อ</th>
+                  <th>ข้อความ</th>
+                  <th>วันที่</th>
+                </tr>
+              </thead>
+              <tbody id="adminMessagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Activity Logs -->
+        <div id="admin-tab-logs" class="admin-tab-pane" style="display:none;">
+          <ul class="list-group list-group-flush" id="adminLogsList"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-top mt-5 pt-5 pb-4" style="box-shadow: 0 -4px 24px rgba(31, 36, 56, 0.03);">
+    <div class="container">
+      <div class="row g-4 pb-4 border-bottom">
+        <!-- Brand & Description -->
+        <div class="col-lg-4 col-md-6">
+          <a class="d-inline-flex align-items-center gap-2 fw-bold text-decoration-none mb-3" href="#" onclick="switchView('home')">
+            <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Pawvermore Logo">
+              <rect width="64" height="64" rx="18" fill="#FF7A59"/>
+              <path d="M32 48C39.5 48 44 43 44 37.5C44 33 40.5 30 37.5 30C35.2 30 33.8 31.3 32 32.8C30.2 31.3 28.8 30 26.5 30C23.5 30 20 33 20 37.5C20 43 24.5 48 32 48Z" fill="#FFF"/>
+              <ellipse cx="20" cy="24" rx="4.5" ry="6" transform="rotate(-20 20 24)" fill="#FFF"/>
+              <ellipse cx="28" cy="18" rx="4.5" ry="6" transform="rotate(-5 28 18)" fill="#FFF"/>
+              <ellipse cx="36" cy="18" rx="4.5" ry="6" transform="rotate(5 36 18)" fill="#FFF"/>
+              <ellipse cx="44" cy="24" rx="4.5" ry="6" transform="rotate(20 44 24)" fill="#FFF"/>
+              <path d="M32 42.5C32 42.5 27.5 39.6 27.5 36.8C27.5 35.4 28.6 34.4 29.9 34.4C30.8 34.4 31.5 34.9 32 35.6C32.5 34.9 33.2 34.4 34.1 34.4C35.4 34.4 36.5 35.4 36.5 36.8C36.5 39.6 32 42.5 32 42.5Z" fill="#FFBE0B"/>
+            </svg>
+            <span class="fs-4" style="color: var(--pm-text); letter-spacing: -0.5px;">Paw<span style="color: var(--pm-primary);">vermore</span></span>
+          </a>
+          <p class="text-muted small mb-3" style="max-width: 320px;" data-i18n="footer_desc">
+            แพลตฟอร์มรับเลี้ยงสุนัขและแมวที่มุ่งมั่นมอบบ้านใหม่ที่อบอุ่นและปลอดภัย พร้อมข้อมูลสุขภาพและประวัติวัคซีนครบถ้วน
+          </p>
+          <div class="d-flex gap-2">
+            <a href="#" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;" aria-label="Facebook"><i class="bi bi-facebook text-primary"></i></a>
+            <a href="#" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;" aria-label="Instagram"><i class="bi bi-instagram text-danger"></i></a>
+            <a href="#" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;" aria-label="Line"><i class="bi bi-chat-dots-fill text-success"></i></a>
+            <a href="#" class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;" aria-label="YouTube"><i class="bi bi-youtube text-danger"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Navigation Links -->
+        <div class="col-lg-2 col-md-6 col-6">
+          <h6 class="fw-bold mb-3" style="color: var(--pm-text);" data-i18n="footer_links_title">เมนูหลัก</h6>
+          <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+            <li><a href="#" onclick="switchView('home')" class="text-muted text-decoration-none" data-i18n="nav_home">หน้าแรก</a></li>
+            <li><a href="#" onclick="switchView('pets')" class="text-muted text-decoration-none" data-i18n="nav_pets">ค้นหาสัตว์เลี้ยง</a></li>
+            <li><a href="#" onclick="switchView('tracking')" class="text-muted text-decoration-none" data-i18n="nav_tracking">ติดตามคำขอ</a></li>
+            <li><a href="#" onclick="switchView('contact')" class="text-muted text-decoration-none" data-i18n="nav_contact">ติดต่อเจ้าหน้าที่</a></li>
+          </ul>
+        </div>
+
+        <!-- Adoption Info -->
+        <div class="col-lg-3 col-md-6 col-6">
+          <h6 class="fw-bold mb-3" style="color: var(--pm-text);" data-i18n="footer_hours_title">เวลาทำการศูนย์</h6>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-0">
+            <li><i class="bi bi-clock me-2 text-warning"></i><span data-i18n="footer_hours_daily">เปิดบริการทุกวัน: 09:00 - 18:00</span></li>
+            <li><i class="bi bi-shield-check me-2 text-success"></i><span data-i18n="footer_verified">ตรวจสุขภาพและฉีดวัคซีนครบถ้วน</span></li>
+            <li><i class="bi bi-heart me-2 text-danger"></i><span data-i18n="footer_care">ดูแลและติดตามผลหลังรับเลี้ยง</span></li>
+          </ul>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="col-lg-3 col-md-6">
+          <h6 class="fw-bold mb-3" style="color: var(--pm-text);" data-i18n="footer_contact_title">ติดต่อเรา</h6>
+          <ul class="list-unstyled small text-muted d-flex flex-column gap-2 mb-0">
+            <li><i class="bi bi-geo-alt-fill text-danger me-2"></i>99/1 ถนนสุขุมวิท กรุงเทพมหานคร 10110</li>
+            <li><i class="bi bi-telephone-fill text-success me-2"></i>02-123-4567</li>
+            <li><i class="bi bi-envelope-fill text-primary me-2"></i>hello@pawvermore.org</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Copyright Bar -->
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 pt-3 small text-muted">
+        <div>© 2026 <strong style="color: var(--pm-text);">Pawvermore</strong>. <span data-i18n="footer_rights">สงวนลิขสิทธิ์ทั้งหมด</span></div>
+        <div class="d-flex gap-3">
+          <a href="#" onclick="switchView('contact')" class="text-muted text-decoration-none" data-i18n="footer_privacy">นโยบายความเป็นส่วนตัว</a>
+          <a href="#" onclick="switchView('contact')" class="text-muted text-decoration-none" data-i18n="footer_terms">ข้อกำหนดการใช้งาน</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Pet Detail & Adoption Modal -->
+  <div class="modal fade" id="petDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-body p-0">
+          <div class="row g-0">
+            <div class="col-md-6 bg-light">
+              <img id="detailImg" src="" class="w-100 h-100" style="min-height: 280px; object-fit: cover;" alt="Pet" />
+            </div>
+            <div class="col-md-6 p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h3 class="fw-bold mb-0" id="detailName"></h3>
+                  <span class="text-muted small" id="detailBreed"></span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-info-subtle text-dark rounded-pill" id="detailType"></span>
+                <span class="badge bg-warning-subtle text-dark rounded-pill" id="detailAge"></span>
+                <span class="badge bg-secondary-subtle text-dark rounded-pill" id="detailGender"></span>
+                <span class="badge rounded-pill" id="detailStatus"></span>
+              </div>
+              <p class="text-muted small mb-3" id="detailDesc"></p>
+              <div class="bg-light rounded-3 p-2 mb-3 small">
+                <div><strong><i class="bi bi-heart-pulse text-danger me-1"></i>สุขภาพ:</strong> <span id="detailHealth"></span></div>
+                <div><strong><i class="bi bi-shield-check text-success me-1"></i>วัคซีน:</strong> <span id="detailVaccine"></span></div>
+              </div>
+
+              <!-- Adoption Application Form -->
+              <form id="adoptForm" onsubmit="handleAdoptSubmit(event)" class="mt-auto">
+                <input type="hidden" id="adoptPetId" />
+                <div id="adoptFormFields">
+                  <div class="mb-2">
+                    <input type="text" id="adoptHousing" class="form-control form-control-sm rounded-3" placeholder="ลักษณะที่อยู่อาศัย (เช่น บ้านเดี่ยว, คอนโด)" required />
+                  </div>
+                  <div class="mb-2">
+                    <textarea id="adoptReason" class="form-control form-control-sm rounded-3" rows="2" placeholder="เหตุผลที่ต้องการรับเลี้ยง..." required></textarea>
+                  </div>
+                  <button type="submit" class="btn btn-pm-primary w-100">
+                    <i class="bi bi-heart-fill me-1"></i><span data-i18n="btn_submit_adopt">ยื่นคำขอรับเลี้ยง</span>
+                  </button>
+                </div>
+                <div id="adoptUnavailableMsg" class="alert alert-secondary py-2 small mb-0 text-center" style="display:none;">
+                  น้องตัวนี้มีผู้ขอรับเลี้ยงแล้วหรือถูกรับเลี้ยงไปแล้ว
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal fade" id="authModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 p-3">
+        <div class="modal-header border-0 pb-0">
+          <ul class="nav nav-pills w-100 justify-content-center gap-2">
+            <li class="nav-item"><button class="nav-link active" id="authTabLogin" onclick="setAuthTab('login')" data-i18n="btn_login">เข้าสู่ระบบ</button></li>
+            <li class="nav-item"><button class="nav-link" id="authTabRegister" onclick="setAuthTab('register')" data-i18n="btn_register">สมัครสมาชิก</button></li>
+          </ul>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="mb-3">
+              <label class="form-label small fw-medium">อีเมล</label>
+              <input type="email" id="loginEmail" class="form-control rounded-3" required value="admin@pawvermore.org" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-medium">รหัสผ่าน</label>
+              <input type="password" id="loginPassword" class="form-control rounded-3" required value="REDACTED" />
+            </div>
+            <button type="submit" class="btn btn-pm-primary w-100">เข้าสู่ระบบ</button>
+            <div class="text-center mt-2 small text-muted">
+              ทดสอบ: <code>admin@pawvermore.org</code> / <code>REDACTED</code> หรือ <code>somchai@example.com</code> / <code>REDACTED</code>
+            </div>
+          </form>
+
+          <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
+            <div class="mb-2">
+              <label class="form-label small fw-medium">ชื่อ-นามสกุล</label>
+              <input type="text" id="regName" class="form-control rounded-3" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-medium">อีเมล</label>
+              <input type="email" id="regEmail" class="form-control rounded-3" required />
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-medium">เบอร์โทรศัพท์</label>
+              <input type="text" id="regPhone" class="form-control rounded-3" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-medium">รหัสผ่าน</label>
+              <input type="password" id="regPassword" class="form-control rounded-3" required minlength="6" />
+            </div>
+            <button type="submit" class="btn btn-pm-secondary w-100">สมัครสมาชิก</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Add/Edit Pet Modal -->
+  <div class="modal fade" id="petFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 p-2">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="petFormTitle">เพิ่มสัตว์เลี้ยงใหม่</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="petCrudForm" onsubmit="handleSavePet(event)">
+            <input type="hidden" id="editPetId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">ชื่อสัตว์เลี้ยง</label>
+                <input type="text" id="formPetName" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">ประเภท</label>
+                <select id="formPetType" class="form-select rounded-3">
+                  <option value="Dog">Dog (สุนัข)</option>
+                  <option value="Cat">Cat (แมว)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">เพศ</label>
+                <select id="formPetGender" class="form-select rounded-3">
+                  <option value="Male">Male (ผู้)</option>
+                  <option value="Female">Female (เมีย)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">สายพันธุ์</label>
+                <input type="text" id="formPetBreed" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">อายุ (ปี)</label>
+                <input type="number" step="0.1" min="0.1" id="formPetAge" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">สถานะ</label>
+                <select id="formPetStatus" class="form-select rounded-3">
+                  <option value="Available">Available</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Adopted">Adopted</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">สุขภาพ</label>
+                <input type="text" id="formPetHealth" class="form-control rounded-3" required value="แข็งแรงสมบูรณ์" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">การฉีดวัคซีน</label>
+                <input type="text" id="formPetVaccine" class="form-control rounded-3" required value="ฉีดวัคซีนครบแล้ว" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-medium">ลิงก์รูปภาพ (Image URL)</label>
+                <input type="url" id="formPetImage" class="form-control rounded-3" required placeholder="https://..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-medium">รายละเอียด</label>
+                <textarea id="formPetDesc" class="form-control rounded-3" rows="2" required></textarea>
+              </div>
+            </div>
+            <div class="mt-4 text-end">
+              <button type="button" class="btn btn-light rounded-pill me-2" data-bs-dismiss="modal">ยกเลิก</button>
+              <button type="submit" class="btn btn-pm-primary px-4">บันทึกข้อมูล</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend Node.js + MongoDB Code Modal -->
+  <div class="modal fade" id="backendModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-server text-primary me-2"></i>Node.js + Express + MongoDB (Mongoose) Backend Template</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info rounded-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+            <div class="small">
+              <strong><i class="bi bi-file-earmark-zip me-1"></i>Download Complete Project ZIP</strong><br />
+              Generates <code>pawvermore-fullstack.zip</code> containing <code>package.json</code>, <code>.env.example</code>, <code>server.js</code>, <code>README.md</code>, and <code>public/index.html</code>.
+            </div>
+            <button class="btn btn-pm-primary btn-sm text-nowrap" onclick="downloadProjectZip()">
+              <i class="bi bi-download me-1"></i>Download ZIP
+            </button>
+          </div>
+          <p class="small text-muted">คัดลอกไฟล์ด้านล่างเพื่อนำไปรันกับ MongoDB จริงในโปรเจกต์ GitHub ของทีมคุณ:</p>
+          <h6 class="fw-bold mt-2">1. package.json</h6>
+          <div class="code-box">{
+  "name": "pawvermore-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "nodemon server.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mongoose": "^8.4.0",
+    "dotenv": "^16.4.5",
+    "cors": "^2.8.5",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
+  }
+}</div>
+          <h6 class="fw-bold mt-3">2. .env</h6>
+          <div class="code-box">PORT=3000
+MONGODB_URI=mongodb://127.0.0.1:27017/pawvermore
+JWT_SECRET=your_super_secret_key_here</div>
+          <h6 class="fw-bold mt-3">3. server.js (REST API CRUD + Mongoose Schemas)</h6>
+          <div class="code-box">require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.static('public')); // วางไฟล์ index.html ในโฟลเดอร์ public/
+
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log('MongoDB Connected'))
+  .catch(err => console.error(err));
+
+const petSchema = new mongoose.Schema({
+  name: String, type: String, breed: String, age: Number,
+  gender: String, description: String, healthStatus: String,
+  vaccinationStatus: String, adoptionStatus: { type: String, default: 'Available' },
+  image: String
+}, { timestamps: true });
+
+const Pet = mongoose.model('Pet', petSchema);
+
+app.get('/api/pets', async (req, res) => res.json(await Pet.find().sort({ createdAt: -1 })));
+app.get('/api/pets/:id', async (req, res) => res.json(await Pet.findById(req.params.id)));
+app.post('/api/pets', async (req, res) => res.status(201).json(await Pet.create(req.body)));
+app.put('/api/pets/:id', async (req, res) => res.json(await Pet.findByIdAndUpdate(req.params.id, req.body, { new: true })));
+app.delete('/api/pets/:id', async (req, res) => { await Pet.findByIdAndDelete(req.params.id); res.json({ deleted: true }); });
+
+app.listen(process.env.PORT || 3000, () => console.log('Server running on port 3000'));</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0 rounded-4" role="alert">
+      <div class="d-flex">
+        <div class="toast-body" id="toastMsg"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ================= I18N DICTIONARY (TH / EN) =================
+    const i18n = {
+      th: {
+        nav_home: 'หน้าแรก', nav_pets: 'ค้นหาสัตว์เลี้ยง', nav_tracking: 'ติดตามคำขอ',
+        nav_contact: 'ติดต่อเจ้าหน้าที่', nav_admin: 'ระบบผู้ดูแล',
+        btn_backend_docs: 'API & MongoDB', btn_login: 'เข้าสู่ระบบ', btn_register: 'สมัครสมาชิก',
+        btn_logout: 'ออกจากระบบ', menu_profile: 'โปรไฟล์ของฉัน',
+        hero_badge: 'บ้านที่อบอุ่นรอพวกเขาอยู่',
+        hero_title: 'มอบบ้านใหม่และรักแท้ให้เพื่อนสี่ขาที่ Pawvermore',
+        hero_subtitle: 'ค้นหาและรับเลี้ยงสุนัขและแมวที่น่ารัก พร้อมข้อมูลสุขภาพและประวัติวัคซีนครบถ้วน ดูแลโดยทีมอาสาสมัครมืออาชีพ',
+        hero_cta_browse: 'ค้นหาสัตว์เลี้ยงเลย', hero_cta_contact: 'สอบถามเจ้าหน้าที่',
+        featured_title: 'น้องๆ แนะนำที่พร้อมรับเลี้ยง', view_all: 'ดูทั้งหมด',
+        pets_page_title: 'ค้นหาสัตว์เลี้ยง', pets_page_subtitle: 'กรองตามประเภท สายพันธุ์ เพศ อายุ และสถานะการรับเลี้ยง',
+        opt_all_types: 'ทุกประเภท', type_dog: 'สุนัข', type_cat: 'แมว',
+        opt_all_genders: 'ทุกเพศ', gender_male: 'ผู้', gender_female: 'เมีย',
+        opt_all_ages: 'ทุกช่วงอายุ', age_young: 'น้อยกว่า 1 ปี', age_adult: '1 - 3 ปี', age_senior: 'มากกว่า 3 ปี',
+        opt_all_status: 'ทุกสถานะ', status_available: 'พร้อมรับเลี้ยง', status_pending: 'รอตรวจสอบ', status_adopted: 'รับเลี้ยงแล้ว',
+        tracking_title: 'ติดตามคำขอและประวัติการรับเลี้ยง', tracking_subtitle: 'ตรวจสอบสถานะคำขอรับเลี้ยงและประวัติสัตว์เลี้ยงที่คุณรับไปดูแล',
+        login_required_msg: 'กรุณาเข้าสู่ระบบเพื่อดูคำขอรับเลี้ยงของคุณ',
+        my_applications: 'คำขอรับเลี้ยงของฉัน', my_history: 'ประวัติการรับเลี้ยงที่สำเร็จ',
+        th_pet: 'สัตว์เลี้ยง', th_date: 'วันที่ยื่นคำขอ', th_reason: 'เหตุผล', th_status: 'สถานะ',
+        label_fullname: 'ชื่อ-นามสกุล', label_email: 'อีเมล', label_phone: 'เบอร์โทรศัพท์', label_address: 'ที่อยู่',
+        label_subject: 'หัวข้อ', label_message: 'ข้อความ', btn_save: 'บันทึกข้อมูล', btn_send_message: 'ส่งข้อความ',
+        contact_title: 'ติดต่อเจ้าหน้าที่ Pawvermore',
+        contact_subtitle: 'มีคำถามเกี่ยวกับการรับเลี้ยง การบริจาค หรือการเยี่ยมชมศูนย์? ส่งข้อความหาเราได้เลย',
+        contact_info_title: 'ข้อมูลศูนย์พักพิง',
+        admin_title: 'ระบบบริหารจัดการ Pawvermore', admin_subtitle: 'จัดการสัตว์เลี้ยง คำขอรับเลี้ยง สมาชิก ข้อความ และบันทึกกิจกรรม',
+        btn_add_pet: 'เพิ่มสัตว์เลี้ยงใหม่', tab_pets: 'จัดการสัตว์เลี้ยง', tab_apps: 'คำขอรับเลี้ยง',
+        tab_users: 'สมาชิก/เจ้าหน้าที่', tab_followups: 'ติดตามหลังรับเลี้ยง', tab_messages: 'ข้อความติดต่อ', tab_logs: 'Activity Logs',
+        btn_submit_adopt: 'ยื่นคำขอรับเลี้ยง',
+        footer_desc: 'แพลตฟอร์มรับเลี้ยงสุนัขและแมวที่มุ่งมั่นมอบบ้านใหม่ที่อบอุ่นและปลอดภัย พร้อมข้อมูลสุขภาพและประวัติวัคซีนครบถ้วน',
+        footer_links_title: 'เมนูหลัก',
+        footer_hours_title: 'เวลาทำการศูนย์',
+        footer_hours_daily: 'เปิดบริการทุกวัน: 09:00 - 18:00',
+        footer_verified: 'ตรวจสุขภาพและฉีดวัคซีนครบถ้วน',
+        footer_care: 'ดูแลและติดตามผลหลังรับเลี้ยง',
+        footer_contact_title: 'ติดต่อเรา',
+        footer_rights: 'สงวนลิขสิทธิ์ทั้งหมด',
+        footer_privacy: 'นโยบายความเป็นส่วนตัว',
+        footer_terms: 'ข้อกำหนดการใช้งาน'
+      },
+      en: {
+        nav_home: 'Home', nav_pets: 'Find Pets', nav_tracking: 'Track Requests',
+        nav_contact: 'Contact Staff', nav_admin: 'Admin Panel',
+        btn_backend_docs: 'API & MongoDB', btn_login: 'Login', btn_register: 'Register',
+        btn_logout: 'Logout', menu_profile: 'My Profile',
+        hero_badge: 'A warm home awaits them',
+        hero_title: 'Give a Forever Home to Furry Friends at Pawvermore',
+        hero_subtitle: 'Browse and adopt loving dogs and cats with complete health and vaccination records, cared for by our dedicated team.',
+        hero_cta_browse: 'Browse Pets', hero_cta_contact: 'Contact Staff',
+        featured_title: 'Featured Pets Ready for Adoption', view_all: 'View All',
+        pets_page_title: 'Find a Pet', pets_page_subtitle: 'Filter by type, breed, gender, age, and adoption status',
+        opt_all_types: 'All Types', type_dog: 'Dog', type_cat: 'Cat',
+        opt_all_genders: 'All Genders', gender_male: 'Male', gender_female: 'Female',
+        opt_all_ages: 'All Ages', age_young: 'Under 1 yr', age_adult: '1 - 3 yrs', age_senior: 'Over 3 yrs',
+        opt_all_status: 'All Statuses', status_available: 'Available', status_pending: 'Pending', status_adopted: 'Adopted',
+        tracking_title: 'Adoption Tracking & History', tracking_subtitle: 'Check your adoption application status and previously adopted pets',
+        login_required_msg: 'Please log in to view your adoption requests',
+        my_applications: 'My Applications', my_history: 'Successful Adoption History',
+        th_pet: 'Pet', th_date: 'Date', th_reason: 'Reason', th_status: 'Status',
+        label_fullname: 'Full Name', label_email: 'Email', label_phone: 'Phone', label_address: 'Address',
+        label_subject: 'Subject', label_message: 'Message', btn_save: 'Save Changes', btn_send_message: 'Send Message',
+        contact_title: 'Contact Pawvermore Staff',
+        contact_subtitle: 'Have questions about adoption, donations, or shelter visits? Send us a message.',
+        contact_info_title: 'Shelter Information',
+        admin_title: 'Pawvermore Admin Dashboard', admin_subtitle: 'Manage pets, applications, members, messages, and activity logs',
+        btn_add_pet: 'Add New Pet', tab_pets: 'Manage Pets', tab_apps: 'Applications',
+        tab_users: 'Members/Staff', tab_followups: 'Post-Adoption Follow-Up', tab_messages: 'Messages', tab_logs: 'Activity Logs',
+        btn_submit_adopt: 'Submit Adoption Request',
+        footer_desc: 'A compassionate dog and cat adoption platform dedicated to connecting loving pets with safe, forever homes.',
+        footer_links_title: 'Quick Links',
+        footer_hours_title: 'Shelter Hours',
+        footer_hours_daily: 'Open Daily: 09:00 - 18:00',
+        footer_verified: 'Health-checked & vaccinated',
+        footer_care: 'Post-adoption care & follow-up',
+        footer_contact_title: 'Contact Us',
+        footer_rights: 'All rights reserved.',
+        footer_privacy: 'Privacy Policy',
+        footer_terms: 'Terms of Service'
+      }
+    };
+
+    let currentLang = 'th';
+
+    // ================= SEED DATA (20 PETS + USERS + APPS) =================
+    const STORAGE_KEY = 'pawvermore_db_v1';
+
+    const defaultDB = {
+      pets: [
+        { id: 'p1', name: 'มะลิ (Mali)', type: 'Dog', breed: 'Golden Retriever', age: 2, gender: 'Female', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบ 5 โรค + พิษสุนัขบ้า', desc: 'สุนัขขี้อ้อน ใจดี เข้ากับเด็กและสัตว์อื่นได้ดี', image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p2', name: 'ถุงทอง (Thung Thong)', type: 'Cat', breed: 'Scottish Fold', age: 1.5, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'วัคซีนรวมแมวครบแล้ว', desc: 'แมวหูพับ ขี้เล่น ชอบนอนตักและไล่ของเล่น', image: 'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p3', name: 'ข้าวปั้น (Khaopan)', type: 'Dog', breed: 'Shiba Inu', age: 0.8, gender: 'Male', status: 'Available', health: 'แข็งแรงดี', vaccine: 'ฉีดแล้ว 2 เข็ม', desc: 'ร่าเริง ฉลาด รักสะอาด เหมาะกับบ้านที่มีพื้นที่', image: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p4', name: 'นมสด (Nomsod)', type: 'Cat', breed: 'Persian', age: 2.5, gender: 'Female', status: 'Pending', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ขนปุยสีขาว นิสัยเรียบร้อย ชอบอยู่ในที่เงียบสงบ', image: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p5', name: 'ลัคกี้ (Lucky)', type: 'Dog', breed: 'Corgi', age: 3, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ขาสั้นน่ารัก ยิ้มเก่ง ชอบเดินเล่นตอนเย็น', image: 'https://images.unsplash.com/photo-1612536057832-2ff7ead58194?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p6', name: 'มีตังค์ (Meetang)', type: 'Cat', breed: 'British Shorthair', age: 1, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'หน้ากลม แก้มยุ้ย นิ่งๆ ไม่ซน เหมาะกับคอนโด', image: 'https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p7', name: 'บราวนี่ (Brownie)', type: 'Dog', breed: 'Poodle', age: 4, gender: 'Female', status: 'Adopted', health: 'แข็งแรงดี', vaccine: 'ครบแล้ว', desc: 'ฉลาดมาก เชื่อฟังคำสั่ง ไม่ผลัดขน', image: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p8', name: 'ส้มจี๊ด (Somjeed)', type: 'Cat', breed: 'Domestic Shorthair', age: 0.6, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ฉีดเข็มแรกแล้ว', desc: 'แมวส้มสายเอ็นเตอร์เทน ขี้อ้อนสุดๆ', image: 'https://images.unsplash.com/photo-1543852786-1cf6624b9987?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p9', name: 'โมจิ (Mochi)', type: 'Dog', breed: 'Pomeranian', age: 1.2, gender: 'Female', status: 'Available', health: 'แข็งแรงดี', vaccine: 'ครบแล้ว', desc: 'ตัวเล็กน่ารัก ติดเจ้าของ ชอบให้ลูบหัว', image: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p10', name: 'ชาไทย (Chathai)', type: 'Cat', breed: 'Siamese (วิเชียรมาศ)', age: 3.5, gender: 'Female', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ตาสีฟ้าสวย ขี้คุย ชอบคลอเคลีย', image: 'https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p11', name: 'ดอนนี่ (Donnie)', type: 'Dog', breed: 'Beagle', age: 2.2, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'พลังเยอะ ชอบวิ่งเล่นและดมกลิ่น', image: 'https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p12', name: 'ไข่ต้ม (Khaitom)', type: 'Cat', breed: 'Ragdoll', age: 1.8, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ตัวนิ่ม อุ้มง่าย อ่อนโยนมาก', image: 'https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p13', name: 'ซีซาร์ (Caesar)', type: 'Dog', breed: 'Siberian Husky', age: 3, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ขี้เล่น ตาสวย ชอบอากาศเย็น', image: 'https://images.unsplash.com/photo-1605568427561-40dd23c2acea?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p14', name: 'ปุ๊กปิ๊ก (Pookpik)', type: 'Cat', breed: 'Munchkin', age: 0.9, gender: 'Female', status: 'Available', health: 'แข็งแรงดี', vaccine: 'ครบแล้ว', desc: 'ขาสั้นดุ๊กดิ๊ก ชอบวิ่งไล่เงา', image: 'https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p15', name: 'โอเลี้ยง (Oliang)', type: 'Dog', breed: 'Labrador Retriever', age: 4.5, gender: 'Male', status: 'Available', health: 'แข็งแรงดี', vaccine: 'ครบแล้ว', desc: 'สุภาพ ใจเย็น เหมาะเป็นเพื่อนผู้สูงอายุ', image: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p16', name: 'ลูกชิ้น (Lookchin)', type: 'Cat', breed: 'American Shorthair', age: 2, gender: 'Female', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ลายสวย ขี้อ้อน กินเก่ง นอนเก่ง', image: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p17', name: 'โกโก้ (Cocoa)', type: 'Dog', breed: 'French Bulldog', age: 2.8, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'อารมณ์ดี ชอบนั่งดูทีวีข้างเจ้าของ', image: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p18', name: 'ไข่มุก (Khaimook)', type: 'Cat', breed: 'Exotic Shorthair', age: 1.5, gender: 'Female', status: 'Available', health: 'แข็งแรงดี', vaccine: 'ครบแล้ว', desc: 'หน้าบึ้งแต่นิสัยหวานมาก ชอบให้เกาหลัง', image: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p19', name: 'ปังปอนด์ (Pangpond)', type: 'Dog', breed: 'Thai Bangkaew', age: 1.5, gender: 'Male', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ครบแล้ว', desc: 'ซื่อสัตย์ ฉลาด ดูแลบ้านเก่ง', image: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=600&q=80' },
+        { id: 'p20', name: 'เยลลี่ (Jelly)', type: 'Cat', breed: 'Calico (แมวสามสี)', age: 0.7, gender: 'Female', status: 'Available', health: 'แข็งแรงสมบูรณ์', vaccine: 'ฉีดเข็มแรกแล้ว', desc: 'ซนกำลังดี ช่างสงสัย น่ารักมาก', image: 'https://images.unsplash.com/photo-1561948955-570b270e7c36?auto=format&fit=crop&w=600&q=80' }
+      ],
+      users: [
+        { id: 'u1', name: 'Admin Pawvermore', email: 'admin@pawvermore.org', password: 'REDACTED', phone: '081-111-1111', address: 'สำนักงานใหญ่ Pawvermore', role: 'admin' },
+        { id: 'u2', name: 'สมชาย ใจดี', email: 'somchai@example.com', password: 'REDACTED', phone: '089-222-3333', address: 'ลาดพร้าว กรุงเทพฯ', role: 'customer' },
+        { id: 'u3', name: 'พิมพ์ใจ รักสัตว์', email: 'pimjai@pawvermore.org', password: 'REDACTED', phone: '082-444-5555', address: 'สุขุมวิท กรุงเทพฯ', role: 'staff' }
+      ],
+      applications: [
+        { id: 'a1', userId: 'u2', userName: 'สมชาย ใจดี', petId: 'p4', petName: 'นมสด (Nomsod)', housing: 'คอนโด 2 ห้องนอน', reason: 'อยากมีเพื่อนเล่นที่บ้านและเคยเลี้ยงแมวมาก่อน', status: 'Pending', date: '2026-12-20' },
+        { id: 'a2', userId: 'u2', userName: 'สมชาย ใจดี', petId: 'p7', petName: 'บราวนี่ (Brownie)', housing: 'บ้านเดี่ยวมีสนาม', reason: 'ต้องการรับเลี้ยงสุนัขให้คุณแม่', status: 'Approved', date: '2026-11-15' }
+      ],
+      followups: [
+        { id: 'f1', petId: 'p7', petName: 'บราวนี่ (Brownie)', note: 'ติดตามผลครบ 1 เดือน: น้องปรับตัวได้ดี กินอาหารเก่ง ร่าเริงมาก', date: '2026-12-15' }
+      ],
+      messages: [
+        { id: 'm1', name: 'นภา ใจงาม', email: 'napa@example.com', subject: 'สอบถามการเยี่ยมชมศูนย์', message: 'สามารถพาน้องๆ ที่บ้านไปดูตัวได้วันเสาร์นี้ไหมคะ?', date: '2026-12-22' }
+      ],
+      logs: [
+        { id: 'l1', action: 'SYSTEM INIT: โหลดข้อมูลเริ่มต้น 20 สัตว์เลี้ยงลงฐานข้อมูลเรียบร้อย', date: '2026-12-25 03:00' }
+      ]
+    };
+
+    function loadDB() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultDB));
+      return JSON.parse(JSON.stringify(defaultDB));
+    }
+
+    let db = loadDB();
+    let currentUser = JSON.parse(sessionStorage.getItem('pawvermore_user') || 'null');
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function addLog(action) {
+      db.logs.unshift({ id: 'l' + Date.now(), action, date: new Date().toLocaleString('th-TH') });
+      saveDB();
+    }
+
+    function showToast(msg) {
+      document.getElementById('toastMsg').textContent = msg;
+      bootstrap.Toast.getOrCreateInstance(document.getElementById('liveToast')).show();
+    }
+
+    // ================= LANGUAGE =================
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('langThBtn').classList.toggle('active', lang === 'th');
+      document.getElementById('langEnBtn').classList.toggle('active', lang === 'en');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      renderHome();
+      renderPetsGrid();
+    }
+
+    // ================= NAVIGATION =================
+    function switchView(viewName) {
+      if (viewName === 'admin' && (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'staff'))) {
+        showToast(currentLang === 'th' ? 'เฉพาะผู้ดูแลระบบหรือเจ้าหน้าที่เท่านั้น' : 'Admin or staff access only');
+        return;
+      }
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewName === 'home') renderHome();
+      if (viewName === 'pets') renderPetsGrid();
+      if (viewName === 'tracking') renderTracking();
+      if (viewName === 'profile') renderProfile();
+      if (viewName === 'admin') renderAdmin();
+    }
+
+    // ================= AUTH =================
+    function updateAuthUI() {
+      const guest = document.getElementById('authGuestArea');
+      const userArea = document.getElementById('authUserArea');
+      const adminNav = document.getElementById('navAdminItem');
+
+      if (currentUser) {
+        guest.style.display = 'none';
+        userArea.style.display = 'block';
+        document.getElementById('navUserName').textContent = currentUser.name;
+        document.getElementById('navUserRoleBadge').textContent = currentUser.role;
+        adminNav.style.display = (currentUser.role === 'admin' || currentUser.role === 'staff') ? 'block' : 'none';
+      } else {
+        guest.style.display = 'flex';
+        userArea.style.display = 'none';
+        adminNav.style.display = 'none';
+      }
+    }
+
+    function setAuthTab(tab) {
+      document.getElementById('authTabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('authTabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const found = db.users.find(u => u.email === email && u.password === pass);
+      if (!found) {
+        showToast(currentLang === 'th' ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' : 'Invalid email or password');
+        return;
+      }
+      currentUser = found;
+      sessionStorage.setItem('pawvermore_user', JSON.stringify(found));
+      updateAuthUI();
+      bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+      showToast((currentLang === 'th' ? 'ยินดีต้อนรับ ' : 'Welcome ') + found.name);
+      if (found.role === 'admin' || found.role === 'staff') switchView('admin');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      if (db.users.some(u => u.email.toLowerCase() === email)) {
+        showToast(currentLang === 'th' ? 'อีเมลนี้ถูกใช้งานแล้ว' : 'Email already registered');
+        return;
+      }
+      const newUser = {
+        id: 'u' + Date.now(),
+        name: document.getElementById('regName').value.trim(),
+        email,
+        phone: document.getElementById('regPhone').value.trim(),
+        password: document.getElementById('regPassword').value,
+        address: '',
+        role: 'customer'
+      };
+      db.users.push(newUser);
+      addLog(`REGISTER: สมาชิกใหม่ ${newUser.name} (Total Members: ${db.users.length})`);
+      saveDB();
+      currentUser = newUser;
+      sessionStorage.setItem('pawvermore_user', JSON.stringify(newUser));
+      updateAuthUI();
+      renderHome();
+      if (document.getElementById('view-admin').classList.contains('active')) {
+        renderAdmin();
+      }
+      bootstrap.Modal.getInstance(document.getElementById('authModal')).hide();
+      e.target.reset();
+      showToast(currentLang === 'th' ? 'สมัครสมาชิกสำเร็จ!' : 'Registration successful!');
+    }
+
+    function logout() {
+      currentUser = null;
+      sessionStorage.removeItem('pawvermore_user');
+      updateAuthUI();
+      switchView('home');
+      showToast(currentLang === 'th' ? 'ออกจากระบบเรียบร้อย' : 'Logged out');
+    }
+
+    // ================= RENDER HELPERS =================
+    function statusBadgeClass(status) {
+      if (status === 'Available' || status === 'Approved') return 'bg-success text-white';
+      if (status === 'Pending') return 'bg-warning text-dark';
+      return 'bg-secondary text-white';
+    }
+
+    function createPetCardHTML(pet) {
+      const statusText = pet.status === 'Available' ? (currentLang === 'th' ? 'พร้อมรับเลี้ยง' : 'Available') :
+                         pet.status === 'Pending' ? (currentLang === 'th' ? 'รอตรวจสอบ' : 'Pending') :
+                         (currentLang === 'th' ? 'รับเลี้ยงแล้ว' : 'Adopted');
+      return `
+        <div class="col-12 col-sm-6 col-lg-3">
+          <div class="pet-card d-flex flex-column">
+            <div class="pet-img-wrap">
+              <img src="${pet.image}" onerror="this.src='https://placehold.co/400x300/ff7a59/ffffff?text=${encodeURIComponent(pet.name)}'" alt="${pet.name}" />
+              <span class="status-badge ${statusBadgeClass(pet.status)}">${statusText}</span>
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h5 class="fw-bold mb-0">${pet.name}</h5>
+                <span class="badge bg-light text-dark border rounded-pill">${pet.type === 'Dog' ? '🐶' : '🐱'}</span>
+              </div>
+              <div class="text-muted small mb-2">${pet.breed}</div>
+              <div class="d-flex gap-2 small text-muted mb-3">
+                <span><i class="bi bi-calendar3 me-1"></i>${pet.age} ${currentLang === 'th' ? 'ปี' : 'yr'}</span>
+                <span><i class="bi bi-gender-ambiguous me-1"></i>${pet.gender === 'Male' ? (currentLang === 'th' ? 'ผู้' : 'Male') : (currentLang === 'th' ? 'เมีย' : 'Female')}</span>
+              </div>
+              <button class="btn btn-sm btn-outline-primary rounded-pill mt-auto w-100" onclick="openPetDetail('${pet.id}')">
+                ${currentLang === 'th' ? 'ดูรายละเอียด' : 'View Details'}
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderHome() {
+      const avail = db.pets.filter(p => p.status === 'Available').length;
+      const adopted = db.pets.filter(p => p.status === 'Adopted').length;
+      const stats = [
+        { label: currentLang === 'th' ? 'สัตว์เลี้ยงทั้งหมด' : 'Total Pets', val: db.pets.length, icon: 'bi-hearts text-danger' },
+        { label: currentLang === 'th' ? 'พร้อมรับเลี้ยง' : 'Available', val: avail, icon: 'bi-check-circle-fill text-success' },
+        { label: currentLang === 'th' ? 'ได้บ้านใหม่แล้ว' : 'Adopted', val: adopted, icon: 'bi-house-heart-fill text-primary' },
+        { label: currentLang === 'th' ? 'สมาชิกในระบบ' : 'Members', val: db.users.length, icon: 'bi-people-fill text-warning' }
+      ];
+      document.getElementById('homeStatsRow').innerHTML = stats.map(s => `
+        <div class="col-6 col-md-3">
+          <div class="stat-card d-flex align-items-center gap-3">
+            <i class="bi ${s.icon} fs-2"></i>
+            <div>
+              <div class="h4 fw-bold mb-0">${s.val}</div>
+              <div class="small text-muted">${s.label}</div>
+            </div>
+          </div>
+        </div>`).join('');
+
+      const featured = db.pets.filter(p => p.status === 'Available').slice(0, 4);
+      document.getElementById('featuredPetsGrid').innerHTML = featured.map(createPetCardHTML).join('');
+    }
+
+    function renderPetsGrid() {
+      const q = document.getElementById('filterSearch').value.trim().toLowerCase();
+      const type = document.getElementById('filterType').value;
+      const gender = document.getElementById('filterGender').value;
+      const age = document.getElementById('filterAge').value;
+      const status = document.getElementById('filterStatus').value;
+
+      const filtered = db.pets.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.breed.toLowerCase().includes(q);
+        const matchType = type === 'all' || p.type === type;
+        const matchGender = gender === 'all' || p.gender === gender;
+        const matchStatus = status === 'all' || p.status === status;
+        const matchAge = age === 'all' ||
+          (age === 'young' && p.age < 1) ||
+          (age === 'adult' && p.age >= 1 && p.age <= 3) ||
+          (age === 'senior' && p.age > 3);
+        return matchQ && matchType && matchGender && matchStatus && matchAge;
+      });
+
+      document.getElementById('petsCountBadge').textContent = `${filtered.length} ${currentLang === 'th' ? 'รายการ' : 'pets'}`;
+      document.getElementById('petsGrid').innerHTML = filtered.length
+        ? filtered.map(createPetCardHTML).join('')
+        : `<div class="col-12 text-center py-5 text-muted"><i class="bi bi-emoji-frown fs-1 d-block mb-2"></i>${currentLang === 'th' ? 'ไม่พบสัตว์เลี้ยงที่ตรงกับเงื่อนไข' : 'No pets match your filters'}</div>`;
+    }
+
+    // ================= PET DETAIL & ADOPTION =================
+    function openPetDetail(petId) {
+      const pet = db.pets.find(p => p.id === petId);
+      if (!pet) return;
+      document.getElementById('detailImg').src = pet.image;
+      document.getElementById('detailName').textContent = pet.name;
+      document.getElementById('detailBreed').textContent = pet.breed;
+      document.getElementById('detailType').textContent = pet.type;
+      document.getElementById('detailAge').textContent = `${pet.age} ${currentLang === 'th' ? 'ปี' : 'yrs'}`;
+      document.getElementById('detailGender').textContent = pet.gender;
+      const st = document.getElementById('detailStatus');
+      st.textContent = pet.status;
+      st.className = `badge rounded-pill ${statusBadgeClass(pet.status)}`;
+      document.getElementById('detailDesc').textContent = pet.desc;
+      document.getElementById('detailHealth').textContent = pet.health;
+      document.getElementById('detailVaccine').textContent = pet.vaccine;
+      document.getElementById('adoptPetId').value = pet.id;
+
+      const isAvail = pet.status === 'Available';
+      document.getElementById('adoptFormFields').style.display = isAvail ? 'block' : 'none';
+      document.getElementById('adoptUnavailableMsg').style.display = isAvail ? 'none' : 'block';
+
+      new bootstrap.Modal(document.getElementById('petDetailModal')).show();
+    }
+
+    function handleAdoptSubmit(e) {
+      e.preventDefault();
+      if (!currentUser) {
+        bootstrap.Modal.getInstance(document.getElementById('petDetailModal')).hide();
+        new bootstrap.Modal(document.getElementById('authModal')).show();
+        showToast(currentLang === 'th' ? 'กรุณาเข้าสู่ระบบก่อนยื่นคำขอ' : 'Please login first');
+        return;
+      }
+      const petId = document.getElementById('adoptPetId').value;
+      const pet = db.pets.find(p => p.id === petId);
+      if (!pet) return;
+
+      db.applications.unshift({
+        id: 'a' + Date.now(),
+        userId: currentUser.id,
+        userName: currentUser.name,
+        petId: pet.id,
+        petName: pet.name,
+        housing: document.getElementById('adoptHousing').value.trim(),
+        reason: document.getElementById('adoptReason').value.trim(),
+        status: 'Pending',
+        date: new Date().toISOString().slice(0, 10)
+      });
+      pet.status = 'Pending';
+      addLog(`APPLY: ${currentUser.name} ยื่นคำขอรับเลี้ยง ${pet.name}`);
+      saveDB();
+
+      bootstrap.Modal.getInstance(document.getElementById('petDetailModal')).hide();
+      e.target.reset();
+      showToast(currentLang === 'th' ? 'ส่งคำขอรับเลี้ยงเรียบร้อยแล้ว!' : 'Adoption request submitted!');
+      renderPetsGrid();
+      renderHome();
+    }
+
+    // ================= TRACKING & PROFILE & CONTACT =================
+    function renderTracking() {
+      if (!currentUser) {
+        document.getElementById('trackingGuestAlert').style.display = 'flex';
+        document.getElementById('trackingContent').style.display = 'none';
+        return;
+      }
+      document.getElementById('trackingGuestAlert').style.display = 'none';
+      document.getElementById('trackingContent').style.display = 'block';
+
+      const myApps = db.applications.filter(a => a.userId === currentUser.id);
+      document.getElementById('myApplicationsBody').innerHTML = myApps.length
+        ? myApps.map(a => `
+          <tr>
+            <td class="fw-semibold">${a.petName}</td>
+            <td>${a.date}</td>
+            <td class="small text-muted">${a.reason}</td>
+            <td><span class="badge rounded-pill ${statusBadgeClass(a.status)}">${a.status}</span></td>
+          </tr>`).join('')
+        : `<tr><td colspan="4" class="text-center text-muted py-3">ยังไม่มีคำขอรับเลี้ยง</td></tr>`;
+
+      const approved = myApps.filter(a => a.status === 'Approved');
+      document.getElementById('myHistoryRow').innerHTML = approved.length
+        ? approved.map(a => {
+            const p = db.pets.find(x => x.id === a.petId);
+            return `
+              <div class="col-md-4">
+                <div class="border rounded-4 p-3 d-flex align-items-center gap-3">
+                  <img src="${p ? p.image : ''}" class="rounded-3" style="width:64px;height:64px;object-fit:cover;" alt="" />
+                  <div>
+                    <div class="fw-bold">${a.petName}</div>
+                    <div class="small text-muted">${a.date}</div>
+                  </div>
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="col-12 text-muted small">ยังไม่มีประวัติการรับเลี้ยงที่อนุมัติแล้ว</div>`;
+    }
+
+    function renderProfile() {
+      if (!currentUser) return;
+      document.getElementById('profName').value = currentUser.name;
+      document.getElementById('profEmail').value = currentUser.email;
+      document.getElementById('profPhone').value = currentUser.phone || '';
+      document.getElementById('profAddress').value = currentUser.address || '';
+    }
+
+    function handleUpdateProfile(e) {
+      e.preventDefault();
+      const idx = db.users.findIndex(u => u.id === currentUser.id);
+      if (idx === -1) return;
+      db.users[idx].name = document.getElementById('profName').value.trim();
+      db.users[idx].phone = document.getElementById('profPhone').value.trim();
+      db.users[idx].address = document.getElementById('profAddress').value.trim();
+      currentUser = db.users[idx];
+      sessionStorage.setItem('pawvermore_user', JSON.stringify(currentUser));
+      saveDB();
+      updateAuthUI();
+      showToast(currentLang === 'th' ? 'บันทึกโปรไฟล์เรียบร้อย' : 'Profile updated');
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      db.messages.unshift({
+        id: 'm' + Date.now(),
+        name: document.getElementById('contactName').value.trim(),
+        email: document.getElementById('contactEmail').value.trim(),
+        subject: document.getElementById('contactSubject').value.trim(),
+        message: document.getElementById('contactMessage').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveDB();
+      e.target.reset();
+      showToast(currentLang === 'th' ? 'ส่งข้อความถึงเจ้าหน้าที่เรียบร้อย!' : 'Message sent to staff!');
+    }
+
+    // ================= ADMIN DASHBOARD =================
+    function switchAdminTab(tabName, btn) {
+      document.querySelectorAll('#adminTabs .nav-link').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.admin-tab-pane').forEach(p => p.style.display = 'none');
+      document.getElementById('admin-tab-' + tabName).style.display = 'block';
+    }
+
+    function renderAdmin() {
+      const stats = [
+        { label: currentLang === 'th' ? 'สัตว์เลี้ยงทั้งหมด' : 'Total Pets', val: db.pets.length, color: 'primary', icon: 'bi-hearts' },
+        { label: currentLang === 'th' ? 'พร้อมรับเลี้ยง' : 'Available', val: db.pets.filter(p => p.status === 'Available').length, color: 'success', icon: 'bi-check-circle-fill' },
+        { label: currentLang === 'th' ? 'คำขอรออนุมัติ' : 'Pending Apps', val: db.applications.filter(a => a.status === 'Pending').length, color: 'warning', icon: 'bi-hourglass-split' },
+        { label: currentLang === 'th' ? 'รับเลี้ยงสำเร็จ' : 'Adopted', val: db.pets.filter(p => p.status === 'Adopted').length, color: 'info', icon: 'bi-house-heart-fill' },
+        { label: currentLang === 'th' ? 'สมาชิกทั้งหมด' : 'Total Members', val: db.users.length, color: 'danger', icon: 'bi-people-fill' }
+      ];
+      document.getElementById('adminStatsRow').innerHTML = stats.map(s => `
+        <div class="col-6 col-md-4 col-lg">
+          <div class="stat-card border-start border-4 border-${s.color} h-100 d-flex align-items-center justify-content-between">
+            <div>
+              <div class="small text-muted fw-medium">${s.label}</div>
+              <div class="h3 fw-bold mb-0 mt-1">${s.val}</div>
+            </div>
+            <i class="bi ${s.icon} fs-2 text-${s.color} opacity-75"></i>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('adminPetsBody').innerHTML = db.pets.map(p => `
+        <tr>
+          <td><img src="${p.image}" class="rounded-3" style="width:48px;height:48px;object-fit:cover;" alt="" /></td>
+          <td class="fw-semibold">${p.name}</td>
+          <td>${p.type} / <span class="text-muted small">${p.breed}</span></td>
+          <td>${p.age} ปี / ${p.gender}</td>
+          <td class="small">${p.health}<br/><span class="text-success">${p.vaccine}</span></td>
+          <td><span class="badge rounded-pill ${statusBadgeClass(p.status)}">${p.status}</span></td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary rounded-pill me-1" onclick="openPetFormModal('${p.id}')"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="deletePet('${p.id}')"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('adminAppsBody').innerHTML = db.applications.map(a => `
+        <tr>
+          <td class="fw-semibold">${a.userName}</td>
+          <td>${a.petName}</td>
+          <td class="small">${a.reason}<br/><span class="text-muted">${a.housing}</span></td>
+          <td>${a.date}</td>
+          <td><span class="badge rounded-pill ${statusBadgeClass(a.status)}">${a.status}</span></td>
+          <td class="text-end">
+            ${a.status === 'Pending' ? `
+              <button class="btn btn-sm btn-success rounded-pill me-1" onclick="updateAppStatus('${a.id}','Approved')">อนุมัติ</button>
+              <button class="btn btn-sm btn-danger rounded-pill" onclick="updateAppStatus('${a.id}','Rejected')">ปฏิเสธ</button>
+            ` : '<span class="text-muted small">ดำเนินการแล้ว</span>'}
+          </td>
+        </tr>`).join('');
+
+      document.getElementById('adminUsersBody').innerHTML = db.users.map(u => `
+        <tr>
+          <td class="fw-semibold">${u.name}</td>
+          <td>${u.email}</td>
+          <td>${u.phone || '-'}</td>
+          <td><span class="badge bg-dark rounded-pill">${u.role}</span></td>
+          <td>
+            <select class="form-select form-select-sm rounded-pill w-auto" onchange="changeUserRole('${u.id}', this.value)">
+              <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>customer</option>
+              <option value="staff" ${u.role === 'staff' ? 'selected' : ''}>staff</option>
+              <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+            </select>
+          </td>
+        </tr>`).join('');
+
+      const adoptedPets = db.pets.filter(p => p.status === 'Adopted');
+      document.getElementById('followupPet').innerHTML = adoptedPets.length
+        ? adoptedPets.map(p => `<option value="${p.id}">${p.name}</option>`).join('')
+        : `<option value="">ไม่มีสัตว์เลี้ยงที่รับเลี้ยงแล้ว</option>`;
+
+      document.getElementById('adminFollowupsList').innerHTML = db.followups.map(f => `
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div><strong>${f.petName}</strong>: ${f.note}</div>
+          <span class="badge bg-light text-dark">${f.date}</span>
+        </li>`).join('');
+
+      document.getElementById('adminMessagesBody').innerHTML = db.messages.map(m => `
+        <tr>
+          <td class="fw-semibold">${m.name}<br/><span class="small text-muted">${m.email}</span></td>
+          <td>${m.subject}</td>
+          <td class="small">${m.message}</td>
+          <td>${m.date}</td>
+        </tr>`).join('');
+
+      document.getElementById('adminLogsList').innerHTML = db.logs.slice(0, 20).map(l => `
+        <li class="list-group-item d-flex justify-content-between align-items-center small">
+          <span><i class="bi bi-dot text-primary fs-5 align-middle"></i>${l.action}</span>
+          <span class="text-muted">${l.date}</span>
+        </li>`).join('');
+    }
+
+    function openPetFormModal(petId = null) {
+      document.getElementById('petCrudForm').reset();
+      document.getElementById('editPetId').value = petId || '';
+      document.getElementById('petFormTitle').textContent = petId ? 'แก้ไขข้อมูลสัตว์เลี้ยง' : 'เพิ่มสัตว์เลี้ยงใหม่';
+      if (petId) {
+        const p = db.pets.find(x => x.id === petId);
+        if (p) {
+          document.getElementById('formPetName').value = p.name;
+          document.getElementById('formPetType').value = p.type;
+          document.getElementById('formPetGender').value = p.gender;
+          document.getElementById('formPetBreed').value = p.breed;
+          document.getElementById('formPetAge').value = p.age;
+          document.getElementById('formPetStatus').value = p.status;
+          document.getElementById('formPetHealth').value = p.health;
+          document.getElementById('formPetVaccine').value = p.vaccine;
+          document.getElementById('formPetImage').value = p.image;
+          document.getElementById('formPetDesc').value = p.desc;
+        }
+      }
+      new bootstrap.Modal(document.getElementById('petFormModal')).show();
+    }
+
+    function handleSavePet(e) {
+      e.preventDefault();
+      const id = document.getElementById('editPetId').value;
+      const payload = {
+        name: document.getElementById('formPetName').value.trim(),
+        type: document.getElementById('formPetType').value,
+        gender: document.getElementById('formPetGender').value,
+        breed: document.getElementById('formPetBreed').value.trim(),
+        age: parseFloat(document.getElementById('formPetAge').value),
+        status: document.getElementById('formPetStatus').value,
+        health: document.getElementById('formPetHealth').value.trim(),
+        vaccine: document.getElementById('formPetVaccine').value.trim(),
+        image: document.getElementById('formPetImage').value.trim(),
+        desc: document.getElementById('formPetDesc').value.trim()
+      };
+      if (id) {
+        const idx = db.pets.findIndex(p => p.id === id);
+        if (idx !== -1) db.pets[idx] = { ...db.pets[idx], ...payload };
+        addLog(`UPDATE PET: แก้ไขข้อมูล ${payload.name}`);
+      } else {
+        db.pets.unshift({ id: 'p' + Date.now(), ...payload });
+        addLog(`CREATE PET: เพิ่มสัตว์เลี้ยงใหม่ ${payload.name}`);
+      }
+      saveDB();
+      bootstrap.Modal.getInstance(document.getElementById('petFormModal')).hide();
+      renderAdmin();
+      showToast('บันทึกข้อมูลสัตว์เลี้ยงเรียบร้อย');
+    }
+
+    function deletePet(id) {
+      const p = db.pets.find(x => x.id === id);
+      if (!p) return;
+      db.pets = db.pets.filter(x => x.id !== id);
+      addLog(`DELETE PET: ลบข้อมูล ${p.name}`);
+      saveDB();
+      renderAdmin();
+      showToast('ลบข้อมูลเรียบร้อย');
+    }
+
+    function updateAppStatus(appId, status) {
+      const app = db.applications.find(a => a.id === appId);
+      if (!app) return;
+      app.status = status;
+      const pet = db.pets.find(p => p.id === app.petId);
+      if (pet) pet.status = status === 'Approved' ? 'Adopted' : 'Available';
+      addLog(`APP ${status.toUpperCase()}: คำขอของ ${app.userName} (${app.petName})`);
+      saveDB();
+      renderAdmin();
+      showToast(`อัปเดตสถานะเป็น ${status} แล้ว`);
+    }
+
+    function changeUserRole(userId, newRole) {
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      u.role = newRole;
+      addLog(`ROLE UPDATE: เปลี่ยนสิทธิ์ ${u.name} เป็น ${newRole}`);
+      saveDB();
+      showToast('อัปเดตสิทธิ์เรียบร้อย');
+    }
+
+    function handleAddFollowup(e) {
+      e.preventDefault();
+      const petId = document.getElementById('followupPet').value;
+      const pet = db.pets.find(p => p.id === petId);
+      if (!pet) return;
+      db.followups.unshift({
+        id: 'f' + Date.now(),
+        petId: pet.id,
+        petName: pet.name,
+        note: document.getElementById('followupNote').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      addLog(`FOLLOW-UP: บันทึกการติดตาม ${pet.name}`);
+      saveDB();
+      e.target.reset();
+      renderAdmin();
+      showToast('บันทึกการติดตามผลเรียบร้อย');
+    }
+
+    // ================= INIT =================
+    async function downloadProjectZip() {
+      if (typeof JSZip === 'undefined') {
+        showToast('JSZip library failed to load. Please check your internet connection.');
+        return;
+      }
+
+      const zip = new JSZip();
+      const root = zip.folder('pawvermore-fullstack');
+
+      // 1. package.json
+      root.file('package.json', JSON.stringify({
+        name: 'pawvermore-fullstack',
+        version: '1.0.0',
+        description: 'Pawvermore - Full Stack Pet Adoption Platform (Express + MongoDB/Mongoose + Bootstrap)',
+        main: 'server.js',
+        scripts: {
+          start: 'node server.js',
+          dev: 'nodemon server.js'
+        },
+        dependencies: {
+          bcryptjs: '^2.4.3',
+          cors: '^2.8.5',
+          dotenv: '^16.4.5',
+          express: '^4.19.2',
+          jsonwebtoken: '^9.0.2',
+          mongoose: '^8.4.0'
+        },
+        devDependencies: {
+          nodemon: '^3.1.0'
+        }
+      }, null, 2));
+
+      // 2. .env.example
+      root.file('.env.example', [
+        'PORT=3000',
+        'MONGODB_URI=mongodb://127.0.0.1:27017/pawvermore',
+        'JWT_SECRET=replace_with_a_strong_secret_key'
+      ].join('\n'));
+
+      // 3. .gitignore
+      root.file('.gitignore', [
+        'node_modules/',
+        '.env',
+        '.DS_Store',
+        '*.log'
+      ].join('\n'));
+
+      // 4. server.js (Express + Mongoose REST API)
+      root.file('server.js', `require('dotenv').config();
+const path = require('path');
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/pawvermore';
+
+mongoose.connect(MONGODB_URI)
+  .then(() => console.log('MongoDB Connected:', MONGODB_URI))
+  .catch((err) => console.error('MongoDB Connection Error:', err.message));
+
+const petSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  type: { type: String, enum: ['Dog', 'Cat'], required: true },
+  breed: { type: String, required: true },
+  age: { type: Number, required: true },
+  gender: { type: String, enum: ['Male', 'Female'], required: true },
+  description: { type: String, default: '' },
+  healthStatus: { type: String, default: 'Healthy' },
+  vaccinationStatus: { type: String, default: 'Up to date' },
+  adoptionStatus: { type: String, enum: ['Available', 'Pending', 'Adopted'], default: 'Available' },
+  image: { type: String, default: '' }
+}, { timestamps: true });
+
+const applicationSchema = new mongoose.Schema({
+  userName: String,
+  userEmail: String,
+  petId: { type: mongoose.Schema.Types.ObjectId, ref: 'Pet' },
+  petName: String,
+  housing: String,
+  reason: String,
+  status: { type: String, enum: ['Pending', 'Approved', 'Rejected'], default: 'Pending' }
+}, { timestamps: true });
+
+const messageSchema = new mongoose.Schema({
+  name: String,
+  email: String,
+  subject: String,
+  message: String
+}, { timestamps: true });
+
+const Pet = mongoose.model('Pet', petSchema);
+const Application = mongoose.model('Application', applicationSchema);
+const Message = mongoose.model('Message', messageSchema);
+
+// Pets CRUD
+app.get('/api/pets', async (req, res) => {
+  try {
+    res.json(await Pet.find().sort({ createdAt: -1 }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/pets/:id', async (req, res) => {
+  try {
+    const pet = await Pet.findById(req.params.id);
+    if (!pet) return res.status(404).json({ error: 'Pet not found' });
+    res.json(pet);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/pets', async (req, res) => {
+  try {
+    const created = await Pet.create(req.body);
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/pets/:id', async (req, res) => {
+  try {
+    const updated = await Pet.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!updated) return res.status(404).json({ error: 'Pet not found' });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/pets/:id', async (req, res) => {
+  try {
+    await Pet.findByIdAndDelete(req.params.id);
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Applications CRUD
+app.get('/api/applications', async (req, res) => {
+  try {
+    res.json(await Application.find().sort({ createdAt: -1 }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/applications', async (req, res) => {
+  try {
+    const created = await Application.create(req.body);
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.put('/api/applications/:id', async (req, res) => {
+  try {
+    const updated = await Application.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Contact Messages
+app.get('/api/messages', async (req, res) => {
+  try {
+    res.json(await Message.find().sort({ createdAt: -1 }));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/messages', async (req, res) => {
+  try {
+    const created = await Message.create(req.body);
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.listen(PORT, () => console.log(\`Pawvermore server running at http://localhost:\${PORT}\`));
+`);
+
+      // 5. README.md
+      root.file('README.md', `# Pawvermore - Full Stack Pet Adoption Platform
+
+## Overview
+Pawvermore is a bilingual (Thai/English) pet adoption platform with customer discovery, adoption application tracking, contact staff, and an admin management dashboard.
+
+## Folder Structure
+\`\`\`
+pawvermore-fullstack/
+├── public/
+│   └── index.html
+├── .env.example
+├── .gitignore
+├── package.json
+├── README.md
+└── server.js
+\`\`\`
+
+## Quick Start
+1. Install dependencies:
+   \`\`\`bash
+   npm install
+   \`\`\`
+2. Create your environment file:
+   \`\`\`bash
+   cp .env.example .env
+   \`\`\`
+3. Ensure MongoDB is running locally (or set \`MONGODB_URI\` in \`.env\`).
+4. Start the server:
+   \`\`\`bash
+   npm start
+   \`\`\`
+5. Open \`http://localhost:3000\` in your browser.
+
+## API Endpoints
+- \`GET /api/pets\` - List all pets
+- \`GET /api/pets/:id\` - Get a pet by ID
+- \`POST /api/pets\` - Create a new pet
+- \`PUT /api/pets/:id\` - Update a pet
+- \`DELETE /api/pets/:id\` - Delete a pet
+- \`GET /api/applications\` - List adoption applications
+- \`POST /api/applications\` - Submit an adoption application
+- \`PUT /api/applications/:id\` - Approve/reject an application
+- \`GET /api/messages\` - List contact messages
+- \`POST /api/messages\` - Send a contact message
+`);
+
+      // 6. public/index.html
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      root.folder('public').file('index.html', fullHtml);
+
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'pawvermore-fullstack.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded pawvermore-fullstack.zip!');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAuthUI();
+      setLanguage('th');
+    });
+  </script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const Message = require('../models/Message');
 const HttpError = require('../utils/HttpError');
 const pick = require('../utils/pick');

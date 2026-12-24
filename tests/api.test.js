@@ -11,7 +11,8 @@ const mongoose = require('mongoose');
 
 const uri = process.env.MONGODB_URI_TEST || 'mongodb://127.0.0.1:27017/pawvermore_test';
 const port = 3999;
-const password = crypto.randomBytes(12).toString('hex');
+const password = crypto.randomBytes(12).toString('hex'); // admin, generated per run
+const userPassword = crypto.randomBytes(12).toString('hex');
 const env = {
   ...process.env,
   PORT: String(port),
@@ -72,7 +73,7 @@ let admin, alice, bob, petId;
 
 const register = async (name) => {
   const res = await call('POST', '/api/auth/register', {
-    body: { name, email: `${name}@test.local`, phone: '0812345678', password: 'secret123', role: 'admin' },
+    body: { name, email: `${name}@test.local`, phone: '0812345678', password: userPassword, role: 'admin' },
   });
   assert.equal(res.status, 201);
   return { token: res.body.token, ...res.body.user };
@@ -104,7 +105,7 @@ test('login and registration', async () => {
   alice = await register('alice');
   bob = await register('bob');
   assert.equal(alice.role, 'customer', 'role in req.body must be ignored');
-  const dup = await call('POST', '/api/auth/register', { body: { name: 'x', email: 'ALICE@test.local', phone: '0812345678', password: 'secret123' } });
+  const dup = await call('POST', '/api/auth/register', { body: { name: 'x', email: 'ALICE@test.local', phone: '0812345678', password: userPassword } });
   assert.equal(dup.status, 409);
   const bad = await call('POST', '/api/auth/login', { body: { email: 'alice@test.local', password: 'wrong' } });
   assert.equal(bad.status, 401);

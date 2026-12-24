@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const User = require('../models/User');
 const Log = require('../models/Log');
 const HttpError = require('../utils/HttpError');
@@ -10,6 +10,7 @@ const { signToken, requireAuth } = require('../middleware/auth');
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
+  skipSuccessfulRequests: true,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many attempts, please try again later' },

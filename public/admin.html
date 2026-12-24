@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawvermore | ระบบผู้ดูแล</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- Google Fonts: Prompt (Thai) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body data-page="admin">
+
+  <div id="siteHeader"></div>
+
+  <main class="container my-4 pb-5">
+    <section id="view-admin" class="view-section active">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+        <div>
+          <h2 class="fw-bold mb-1"><i class="bi bi-shield-check text-primary me-2"></i><span data-i18n="admin_title">ระบบบริหารจัดการ Pawvermore</span></h2>
+          <p class="text-muted mb-0" data-i18n="admin_subtitle">จัดการสัตว์เลี้ยง คำขอรับเลี้ยง สมาชิก ข้อความ และบันทึกกิจกรรม</p>
+        </div>
+        <button class="btn btn-pm-primary" id="addPetBtn">
+          <i class="bi bi-plus-circle me-1"></i><span data-i18n="btn_add_pet">เพิ่มสัตว์เลี้ยงใหม่</span>
+        </button>
+      </div>
+
+      <!-- Admin KPIs -->
+      <div class="row g-3 mb-4" id="adminStatsRow"></div>
+
+      <!-- Admin Tabs -->
+      <ul class="nav nav-pills mb-3 gap-2 flex-nowrap overflow-auto pb-1" id="adminTabs">
+        <li class="nav-item"><button class="nav-link active" data-action="admin-tab" data-tab="pets" data-i18n="tab_pets">จัดการสัตว์เลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" data-action="admin-tab" data-tab="apps" data-i18n="tab_apps">คำขอรับเลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" data-action="admin-tab" data-tab="users" data-i18n="tab_users">สมาชิก/เจ้าหน้าที่</button></li>
+        <li class="nav-item"><button class="nav-link" data-action="admin-tab" data-tab="followups" data-i18n="tab_followups">ติดตามหลังรับเลี้ยง</button></li>
+        <li class="nav-item"><button class="nav-link" data-action="admin-tab" data-tab="messages" data-i18n="tab_messages">ข้อความติดต่อ</button></li>
+        <li class="nav-item"><button class="nav-link" data-action="admin-tab" data-tab="logs" data-i18n="tab_logs">Activity Logs</button></li>
+      </ul>
+
+      <div class="card border-0 shadow-sm rounded-4 p-3">
+        <!-- Admin Pets Table -->
+        <div id="admin-tab-pets" class="admin-tab-pane">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th data-i18n="th_image">รูป</th>
+                  <th data-i18n="th_name">ชื่อ</th>
+                  <th data-i18n="th_type">ประเภท / สายพันธุ์</th>
+                  <th data-i18n="th_age">อายุ / เพศ</th>
+                  <th data-i18n="th_health">สุขภาพ / วัคซีน</th>
+                  <th data-i18n="th_status">สถานะ</th>
+                  <th class="text-end" data-i18n="th_manage">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminPetsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Applications Table -->
+        <div id="admin-tab-apps" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th data-i18n="th_applicant">ผู้ขอรับเลี้ยง</th>
+                  <th data-i18n="th_pet">สัตว์เลี้ยง</th>
+                  <th data-i18n="th_reason_housing">เหตุผล / ที่อยู่อาศัย</th>
+                  <th data-i18n="th_day">วันที่</th>
+                  <th data-i18n="th_status">สถานะ</th>
+                  <th class="text-end" data-i18n="th_decide">อนุมัติ / ปฏิเสธ</th>
+                </tr>
+              </thead>
+              <tbody id="adminAppsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Users Table -->
+        <div id="admin-tab-users" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th data-i18n="th_name">ชื่อ</th>
+                  <th data-i18n="label_email">อีเมล</th>
+                  <th data-i18n="label_phone">โทรศัพท์</th>
+                  <th data-i18n="th_role">บทบาท (Role)</th>
+                  <th data-i18n="th_change_role">เปลี่ยนสิทธิ์</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Followups -->
+        <div id="admin-tab-followups" class="admin-tab-pane" style="display:none;">
+          <form class="row g-2 mb-3" id="followupForm" novalidate>
+            <div class="col-md-3">
+              <select id="followupPet" class="form-select rounded-pill" required></select>
+            </div>
+            <div class="col-md-6">
+              <input type="text" id="followupNote" class="form-control rounded-pill" maxlength="1000" data-i18n-ph="ph_followup" placeholder="บันทึกการติดตามอาการ / ความเป็นอยู่..." required />
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-pm-secondary w-100"><i class="bi bi-plus-lg me-1"></i><span data-i18n="btn_add_followup">บันทึกติดตามผล</span></button>
+            </div>
+          </form>
+          <ul class="list-group list-group-flush" id="adminFollowupsList"></ul>
+        </div>
+
+        <!-- Admin Messages -->
+        <div id="admin-tab-messages" class="admin-tab-pane" style="display:none;">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th data-i18n="th_sender">ผู้ส่ง</th>
+                  <th data-i18n="label_subject">หัวข้อ</th>
+                  <th data-i18n="label_message">ข้อความ</th>
+                  <th data-i18n="th_day">วันที่</th>
+                  <th class="text-end" data-i18n="th_manage">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminMessagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Activity Logs -->
+        <div id="admin-tab-logs" class="admin-tab-pane" style="display:none;">
+          <ul class="list-group list-group-flush" id="adminLogsList"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+
+<!-- Admin Add/Edit Pet Modal -->
+  <div class="modal fade" id="petFormModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 p-2">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold" id="petFormTitle">เพิ่มสัตว์เลี้ยงใหม่</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="petCrudForm" novalidate>
+            <input type="hidden" id="editPetId" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">ชื่อสัตว์เลี้ยง</label>
+                <input type="text" id="formPetName" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">ประเภท</label>
+                <select id="formPetType" class="form-select rounded-3">
+                  <option value="Dog">Dog (สุนัข)</option>
+                  <option value="Cat">Cat (แมว)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">เพศ</label>
+                <select id="formPetGender" class="form-select rounded-3">
+                  <option value="Male">Male (ผู้)</option>
+                  <option value="Female">Female (เมีย)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">สายพันธุ์</label>
+                <input type="text" id="formPetBreed" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">อายุ (ปี)</label>
+                <input type="number" step="0.1" min="0.1" id="formPetAge" class="form-control rounded-3" required />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-medium">สถานะ</label>
+                <select id="formPetStatus" class="form-select rounded-3">
+                  <option value="Available">Available</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Adopted">Adopted</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">สุขภาพ</label>
+                <input type="text" id="formPetHealth" class="form-control rounded-3" required value="แข็งแรงสมบูรณ์" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-medium">การฉีดวัคซีน</label>
+                <input type="text" id="formPetVaccine" class="form-control rounded-3" required value="ฉีดวัคซีนครบแล้ว" />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-medium">ลิงก์รูปภาพ (Image URL)</label>
+                <input type="url" id="formPetImage" class="form-control rounded-3" required placeholder="https://..." />
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-medium">รายละเอียด</label>
+                <textarea id="formPetDesc" class="form-control rounded-3" rows="2" required></textarea>
+              </div>
+            </div>
+            <div class="mt-4 text-end">
+              <button type="button" class="btn btn-light rounded-pill me-2" data-bs-dismiss="modal">ยกเลิก</button>
+              <button type="submit" class="btn btn-pm-primary px-4">บันทึกข้อมูล</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/pages/admin.js"></script>
+</body>
+</html>

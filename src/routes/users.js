@@ -1,4 +1,5 @@
 const router = require('express').Router();
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Application = require('../models/Application');
 const Pet = require('../models/Pet');
@@ -44,7 +45,10 @@ router.delete('/:id', requireRole('admin'), async (req, res) => {
   if (user._id.equals(req.user._id)) throw new HttpError(409, 'You cannot delete your own account');
 
   const pending = await Application.find({ userId: user._id, status: 'Pending' });
-  await Pet.updateMany({ _id: { $in: pending.map((a) => a.petId) }, status: 'Pending' }, { status: 'Available' }, { sanitizeFilter: false });
+  await Pet.updateMany(
+    { _id: mongoose.trusted({ $in: pending.map((a) => a.petId) }), status: 'Pending' },
+    { status: 'Available' }
+  );
   await Application.deleteMany({ userId: user._id, status: 'Pending' });
   await user.deleteOne();
   await Log.add(`USER DELETE: ${user.name}`);

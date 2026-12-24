@@ -28,7 +28,10 @@ async function seed() {
   if (await Pet.estimatedDocumentCount()) {
     console.log('Pets already present, skipping');
   } else {
-    await Pet.insertMany(pets);
+    // Keep the original display order (the list is sorted newest first).
+    const now = Date.now();
+    const docs = pets.map((pet, i) => ({ ...pet, createdAt: new Date(now - i * 1000), updatedAt: new Date(now - i * 1000) }));
+    await Pet.insertMany(docs, { timestamps: false });
     await Log.add(`SYSTEM INIT: โหลดข้อมูลเริ่มต้น ${pets.length} สัตว์เลี้ยงลงฐานข้อมูลเรียบร้อย`);
     console.log(`Inserted ${pets.length} pets`);
   }

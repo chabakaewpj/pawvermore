@@ -20,7 +20,7 @@ async function findPet(id) {
 }
 
 router.get('/', async (req, res) => {
-  res.json(await Pet.find().sort({ createdAt: -1 }));
+  res.json(await Pet.find().sort({ createdAt: -1, _id: 1 }));
 });
 
 router.get('/:id', async (req, res) => {

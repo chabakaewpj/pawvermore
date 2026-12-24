@@ -14,7 +14,7 @@ const userSchema = new mongoose.Schema(
       maxlength: 150,
       match: [/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/, 'email is not valid'],
     },
-    phone: { type: String, trim: true, maxlength: 30, default: '' },
+    phone: { type: String, trim: true, default: '', match: [/^$|^[0-9+\- ]{9,20}$/, 'phone is not valid'] },
     address: { type: String, trim: true, maxlength: 300, default: '' },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ['customer', 'staff', 'admin'], default: 'customer' },

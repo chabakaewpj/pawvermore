@@ -117,9 +117,4 @@ Protected endpoints: `Authorization: Bearer <token>`. Errors are JSON `{ "error"
    / Add Render's outbound IP ranges (service → Connect) to Atlas Network Access.
 6. เปิด `https://<service>.onrender.com/api/health` ต้องได้ `{"status":"ok"}` แล้วใส่ Live URL ด้านบน / check it, then fill in Live URL.
 
-แผนฟรีของ Render จะหยุดพักเมื่อไม่มีคนใช้ 15 นาที ครั้งแรกหลังจากนั้นจะช้าประมาณ 1 นาที ให้เปิดเว็บก่อนนำเสนอ
-/ Render's free service sleeps after 15 idle minutes and takes about a minute to wake: open it before a demo.
 
-## โครงสร้างและคำอธิบายโค้ด / Structure and code guide
-- [คู่มือภาษาไทย](docs/CODE_GUIDE.th.md)
-- [English guide](docs/CODE_GUIDE.en.md)

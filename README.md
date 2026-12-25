@@ -5,7 +5,7 @@ Bootstrap 5 + Vanilla JS · Node.js + Express · MongoDB + Mongoose · JWT
 
 **Live URL:** ยังไม่ได้ deploy / not deployed yet (ใส่ลิงก์ที่นี่หลัง deploy / add it here after deploying)
 
-## ทีม / Team
+## สมาชิก / ทำเดี่ยว
 | ชื่อ / Name | หน้าที่ / Responsibility |
 |---|---|
 | Chabakaew Premjai | Full Stack: Frontend, Backend, Database, Deployment, Documentation |
